@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tirana Office Supplies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a stock-room clipboard — sticky summary bar, tabbed work areas, dense rows that stack to cards on phones */
+:root{
+  --bg:#eef1f5; --surface:#ffffff; --sunken:#f6f8fb; --ink:#152033; --muted:#5b6678; --line:#d9dfe8;
+  --accent:#2350c8; --accent-ink:#ffffff; --accent-soft:#e3eafb;
+  --order:#b4410f; --order-soft:#fdeee5; --watch:#8a6100; --watch-soft:#fbf2d9; --ok:#1d7a45; --ok-soft:#e3f4ea;
+  --f-ui:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:8px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141c; --surface:#171e29; --sunken:#121821; --ink:#e6ebf3; --muted:#9aa5b6; --line:#2a3443;
+  --accent:#7f9dff; --accent-ink:#0f141c; --accent-soft:#1f2a45;
+  --order:#ff9a6b; --order-soft:#3a2219; --watch:#e9c35a; --watch-soft:#342c16; --ok:#6fd49a; --ok-soft:#173225; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141c; --surface:#171e29; --sunken:#121821; --ink:#e6ebf3; --muted:#9aa5b6; --line:#2a3443;
+  --accent:#7f9dff; --accent-ink:#0f141c; --accent-soft:#1f2a45;
+  --order:#ff9a6b; --order-soft:#3a2219; --watch:#e9c35a; --watch-soft:#342c16; --ok:#6fd49a; --ok-soft:#173225; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.45;padding:0 16px;padding-block:0 48px}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:1.45rem;font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.1rem;font-weight:650}
+h3{font-size:.95rem;font-weight:650}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:.82rem}
+.label{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;padding-top:22px;padding-bottom:14px}
+.top .sub{margin-top:4px}
+.datebox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.datebox input{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:7px 10px}
+
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.stat{background:var(--surface);padding:10px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat b{font-family:var(--f-num);font-size:1.25rem;font-weight:500}
+.stat.order b{color:var(--order)} .stat.watch b{color:var(--watch)}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:10px;border-bottom:1px solid var(--line);scrollbar-width:none}
+nav.tabs button{background:none;border:0;padding:9px 12px;border-bottom:2px solid transparent;color:var(--muted);font-weight:600;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+nav.tabs .count{font-family:var(--f-num);font-size:.75rem;background:var(--order-soft);color:var(--order);border-radius:10px;padding:1px 6px;margin-left:4px}
+
+section.view{padding-top:18px;display:flex;flex-direction:column;gap:16px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:.85rem;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{flex:1 1 200px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:7px 10px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:7px 12px;font-weight:600;font-size:.88rem}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:none;border-color:transparent;color:var(--accent);padding-inline:6px}
+.btn.danger{color:var(--order)}
+.btn:disabled{opacity:.5;cursor:default}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.group-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 14px 8px;border-bottom:1px solid var(--line)}
+
+/* daily check rows */
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:minmax(0,2.4fr) 70px 92px minmax(0,1.3fr) 108px 92px;gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);border-left:3px solid transparent}
+.row:last-child{border-bottom:0}
+.row.head{padding-block:7px;background:var(--sunken)}
+.row.s-order{border-left-color:var(--order);background:linear-gradient(90deg,var(--order-soft),transparent 40%)}
+.row.s-watch{border-left-color:var(--watch)}
+.pname{font-weight:600;min-width:0}
+.pname .meta{font-weight:400;font-size:.8rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:1px}
+.flag{color:var(--watch);font-weight:600}
+.qty{width:100%;background:var(--sunken);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-family:var(--f-num);text-align:right}
+.qty:focus{background:var(--surface)}
+.rule{font-size:.82rem;color:var(--muted);min-width:0}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.p-order{background:var(--order-soft);color:var(--order)}
+.p-watch{background:var(--watch-soft);color:var(--watch)}
+.p-ok{background:var(--ok-soft);color:var(--ok)}
+.p-none{background:var(--sunken);color:var(--muted)}
+.p-none::before{background:transparent;border:1px solid currentColor}
+.last{font-family:var(--f-num);color:var(--muted);text-align:right;font-size:.88rem}
+.cell-l{display:none}
+
+@media (max-width:760px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row.head{display:none}
+  .row{grid-template-columns:1fr 1fr 1fr;gap:6px 10px}
+  .row .pname{grid-column:1/-1}
+  .row .rule{grid-column:1/-1}
+  .cell-l{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  .last{text-align:left}
+}
+
+/* order list */
+.sup{padding:0}
+.sup-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.pay{font-size:.75rem;font-weight:600;border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--muted)}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;text-align:left;padding:7px 14px;background:var(--sunken);white-space:nowrap}
+td{padding:8px 14px;border-top:1px solid var(--line);vertical-align:top}
+td.r,th.r{text-align:right}
+tfoot td{font-weight:650}
+.grand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.grand > div{background:var(--surface);padding:12px 14px}
+.grand b{font-family:var(--f-num);font-size:1.2rem;font-weight:500;display:block}
+.note-box{border:1px dashed var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--sunken)}
+.copyfall{width:100%;min-height:140px;font-family:var(--f-num);font-size:.8rem;background:var(--sunken);border:1px solid var(--line);border-radius:6px;padding:8px}
+
+/* rules */
+.rtable input[type=text],.rtable input[type=number],.rtable select{width:100%;min-width:60px;background:var(--sunken);border:1px solid var(--line);border-radius:5px;padding:5px 6px;font-size:.85rem}
+.rtable td{padding:6px 8px}
+.rtable th{padding:7px 8px}
+.rtable .nm{min-width:220px}
+
+/* suppliers */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.card .c-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.sel{user-select:all;overflow-wrap:anywhere}
+
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:.88rem;z-index:20}
+.savestate{font-size:.8rem;color:var(--muted)}
+details summary{cursor:pointer;font-weight:600}
+@media (prefers-reduced-motion:no-preference){.row{transition:background-color .2s}}
+</style>
+<style>
+body{margin:0}
+[hidden]{display:none!important}
+.sup table{min-width:520px}
+img{max-width:100%}
+.req{width:100%;min-height:320px;font-family:var(--f-num);font-size:.82rem;line-height:1.5;background:var(--sunken);border:1px solid var(--line);border-radius:6px;padding:10px;color:var(--ink);resize:vertical}
+.req-wrap{padding:12px 14px;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line)}
+.inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.inline input{flex:1 1 240px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:.85rem}
+.warn{font-size:.82rem;color:var(--watch);font-weight:600}
+.banner{background:var(--watch-soft);color:var(--watch);border-radius:var(--r);padding:10px 14px;font-size:.88rem;margin-top:10px}
+.kind{font-size:.72rem;font-weight:600;border-radius:4px;padding:1px 6px;background:var(--accent-soft);color:var(--accent)}
+details.inv{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+details.inv > summary{padding:11px 14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;list-style:none}
+details.inv > summary::-webkit-details-marker{display:none}
+details.inv > summary::before{content:"▸";color:var(--muted)}
+details.inv[open] > summary::before{content:"▾"}
+.price-src{font-size:.76rem;color:var(--muted)}
+.gobar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--accent);border-radius:var(--r);padding:10px 14px;box-shadow:0 6px 20px rgba(20,30,60,.12);z-index:4}
+.gobar .btn{font-size:.95rem;padding:9px 16px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.steps div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.steps b{display:block;margin-bottom:2px}
+.x{border:0;background:none;color:var(--muted);font-size:1rem;padding:0 4px}
+.x:hover{color:var(--order)}
+.addx{display:grid;grid-template-columns:2fr 1.4fr 70px 90px 90px auto;gap:8px;align-items:center}
+.addx input,.addx select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:.85rem;min-width:0;width:100%}
+@media (max-width:760px){.addx{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="label">Sample office demo</div>
+      <h1>Daily supplies check</h1>
+      <div class="sub small muted">Count what is on the shelf. The order list, prices and approval requests build themselves.</div>
+    </div>
+    <div class="datebox">
+      <label class="label" for="checkDate">Check date</label>
+      <input type="date" id="checkDate">
+      <span class="pill p-none" id="statusPill">Draft</span>
+      <span class="savestate" id="saveState"></span>
+      <button class="pill p-watch" id="bkNag" hidden style="border:0;cursor:pointer" title="Your last backup is more than 2 weeks old">Backup due</button>
+    </div>
+  </header>
+  <div class="banner" id="storeBanner" hidden>This view cannot save to the browser, so counts will be lost when you close it. Download the file and open it in Chrome or Edge to keep your data.</div>
+
+  <div class="bar">
+    <div class="stats" aria-live="polite">
+      <div class="stat order"><span class="label">To order</span><b id="stOrder">0</b></div>
+      <div class="stat watch"><span class="label">Low · when needed</span><b id="stWatch">0</b></div>
+      <div class="stat"><span class="label">Counted</span><b id="stCounted">0 / 0</b></div>
+      <div class="stat"><span class="label">Estimated cost</span><b id="stCost">0 Lekë</b></div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="check" aria-selected="true">Daily check</button>
+      <button role="tab" data-tab="orders" aria-selected="false">Approval requests<span class="count" id="tabCount" hidden></span></button>
+      <button role="tab" data-tab="prices" aria-selected="false">Invoices &amp; prices</button>
+      <button role="tab" data-tab="rules" aria-selected="false">Products &amp; rules</button>
+      <button role="tab" data-tab="suppliers" aria-selected="false">Suppliers</button>
+      <button role="tab" data-tab="history" aria-selected="false">History &amp; backup</button>
+    </nav>
+  </div>
+
+  <section class="view" id="v-check">
+    <div class="toolbar">
+      <input class="search" id="q" type="search" placeholder="Search product or supplier">
+      <div class="toolbar" id="catChips"></div>
+    </div>
+    <div class="toolbar">
+      <button class="chip" id="fltOrder" aria-pressed="false">Only items to order</button>
+      <button class="chip" id="fltUncounted" aria-pressed="false">Only not counted</button>
+      <span style="flex:1"></span>
+      <button class="btn" id="repeatLast">Repeat last order</button>
+      <button class="btn" id="copyLast">Copy last counts</button>
+      <button class="btn" id="clearCounts">Clear counts</button>
+    </div>
+    <div id="checkList"></div>
+    <div class="gobar" id="goBar"><div><b id="goCount">0 items to order</b><div class="small muted" id="goCost">Count the shelf, or type an order quantity directly.</div></div><button class="btn primary" id="goBtn">Create approval requests →</button></div>
+  </section>
+
+  <section class="view" id="v-orders" hidden><div id="orderBody" style="display:flex;flex-direction:column;gap:16px"></div></section>
+
+  <section class="view" id="v-prices" hidden>
+    <div><h2>Price lookup</h2><div class="small muted">Every line from saved invoices and approval requests, newest first. Type a product name to see what you paid and where.</div></div>
+    <input class="search" id="pq" type="search" placeholder="e.g. lavazza, qese, bref, lajthiza">
+    <div class="panel tbl-wrap"><table id="priceTable"></table></div>
+    <div><h2>Spending by month</h2><div class="small muted">From saved invoices only (approval requests are not counted).</div></div>
+    <div class="panel tbl-wrap"><table id="spendTable"></table></div>
+    <div><h2>Saved invoices</h2></div>
+    <div id="invList" style="display:flex;flex-direction:column;gap:8px"></div>
+    <details class="panel" style="padding:14px" id="invForm">
+      <summary>Add an invoice</summary>
+      <div style="display:grid;gap:10px;margin-top:12px">
+        <div class="toolbar">
+          <input class="search" id="invSupplier" list="supList" placeholder="Supplier (e.g. Big Market)" style="flex:1 1 180px">
+          <input class="search" id="invDate" type="date" style="flex:0 1 170px">
+          <input class="search" id="invNumber" placeholder="Invoice no. or OPS ticket" style="flex:1 1 160px">
+          <select class="search" id="invKind" style="flex:0 1 170px"><option>Invoice</option><option>Approval request</option></select>
+        </div>
+        <datalist id="supList"></datalist>
+        <label class="small muted" for="invLines">One line per item: <span class="num">name ; quantity ; unit price ; unit</span> (unit is optional, e.g. pako, copë, shishe)</label>
+        <textarea id="invLines" class="copyfall" placeholder="Lavazza capsule C&amp;G ; 3 ; 839 ; kuti&#10;Latte Sterilgarda 1.5L ; 6 ; 299 ; shishe"></textarea>
+        <div class="toolbar"><button class="btn primary" id="invSave">Save invoice</button><span class="small muted" id="invMsg"></span></div>
+      </div>
+    </details>
+  </section>
+
+  <section class="view" id="v-rules" hidden>
+    <div class="toolbar">
+      <div style="min-width:0;flex:1 1 320px"><h2>Products &amp; refill rules</h2><div class="small muted">“Order when ≤” is the shelf count that triggers a refill. “Invoice words” link a product to invoice lines, so its price updates when you add a new invoice. “Manual price” is used only when no invoice matches.</div></div>
+      <button class="btn" id="addProduct">Add product</button>
+      <button class="btn primary" id="saveRules" disabled>Save changes</button>
+    </div>
+    <div class="small" id="verifyNote" style="color:var(--watch);font-weight:600"></div>
+    <div class="panel tbl-wrap"><table class="rtable" id="rulesTable"></table></div>
+  </section>
+
+  <section class="view" id="v-suppliers" hidden><div id="supBody" style="display:flex;flex-direction:column;gap:16px"></div></section>
+
+  <section class="view" id="v-history" hidden><div id="histBody" style="display:flex;flex-direction:column;gap:16px"></div></section>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const SEED={"version":3,"catalog":{"products":[{"id":"demo-01","name":"A4 paper","cat":"Stationery","supplier":"Sample Stationery","threshold":2,"orderQty":4,"unit":"ream","orderUnit":"box","whenNeeded":false,"price":null,"match":[],"priceNote":"","note":"","verify":false,"code":"","packSize":5,"sort":0},{"id":"demo-02","name":"Black pens","cat":"Stationery","supplier":"Sample Stationery","threshold":10,"orderQty":20,"unit":"piece","orderUnit":"box","whenNeeded":false,"price":null,"match":[],"priceNote":"","note":"","verify":false,"code":"","packSize":20,"sort":1},{"id":"demo-03","name":"Hand soap","cat":"Cleaning","supplier":"Sample Cleaning Co.","threshold":2,"orderQty":4,"unit":"bottle","orderUnit":"box","whenNeeded":false,"price":null,"match":[],"priceNote":"","note":"","verify":false,"code":"","packSize":4,"sort":2}],"categories":["Stationery","Cleaning","Kitchen","IT","Other"]},"suppliers":[{"name":"Sample Stationery","requestName":"Sample Stationery","lastTicket":"","payment":"","phone":"","email":"","web":"","notes":""},{"name":"Sample Cleaning Co.","requestName":"Sample Cleaning Co.","lastTicket":"","payment":"","phone":"","email":"","web":"","notes":""}],"services":[],"invoices":[],"checks":{},"settings":{"requester":"","company":"Sample Office"}};
+(function(){
+const KEY="tirana_office_supplies_demo_v1";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const n2=n=>Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const nT=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:2});
+const lek=n=>n==null||isNaN(n)?"—":nT(Math.round(n*100)/100)+" Lekë";
+const dmy=d=>d?d.split("-").reverse().join("."):"no date";
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const CAT_SQ={"Kitchen":"pajisje tavoline","Coffee & drinks":"ushqimore","Cleaning":"pastrimi","Stationery":"kancelari","Printer toner":"tonera printeri","IT":"pajisje IT","Other":"të tjera"};
+const CAT_ORDER=["Kitchen","Coffee & drinks","Cleaning","Stationery","Printer toner","IT","Other"];
+
+/* ---------- storage ---------- */
+let S, canStore=true;
+function load(){
+  let saved=null;
+  try{const raw=localStorage.getItem(KEY); if(raw) saved=JSON.parse(raw);}catch(e){canStore=false}
+  S=JSON.parse(JSON.stringify(SEED));
+  if(saved){
+    if((saved.version||0)>=2){S=saved;
+      if((saved.version||0)<SEED.version){ SEED.suppliers.forEach(ss=>{const m=S.suppliers.find(x=>x.name===ss.name); if(m&&ss.lastTicket&&!m.lastTicket) m.lastTicket=ss.lastTicket}); S.version=SEED.version; }}
+    else{S.checks=saved.checks||{}; const extra=(saved.invoices||[]).filter(i=>!S.invoices.some(x=>x.id===i.id)); S.invoices.push(...extra)}
+  }
+  S.checks=S.checks||{}; S.settings=S.settings||{company:"Sample Office"};
+}
+function persist(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));$("#saveState").textContent="Saved";return true}
+  catch(e){canStore=false;$("#storeBanner").hidden=false;$("#saveState").textContent="Not saved";return false}
+}
+load();
+try{localStorage.setItem(KEY+"_t","1");localStorage.removeItem(KEY+"_t")}catch(e){canStore=false}
+$("#storeBanner").hidden=canStore;
+
+let date=today(), cur;
+let filt={q:"",cat:"All",onlyOrder:false,onlyUncounted:false};
+let tab="check", rulesDraft=null, rulesDirty=false;
+try{const t=localStorage.getItem(KEY+"_tab"); if(t&&document.getElementById("v-"+t)) tab=t;}catch(e){}
+$("#checkDate").value=date;
+
+function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>t.hidden=true,2200)}
+async function copy(text,fallbackHost){
+  try{await navigator.clipboard.writeText(text);toast("Copied – paste it into Jira or chat");}
+  catch(e){ if(fallbackHost){fallbackHost.select?.();toast("Select the text and press Ctrl+C");} }
+}
+
+/* ---------- prices ---------- */
+const products=()=>[...S.catalog.products].sort((a,b)=>(a.sort??0)-(b.sort??0));
+const supplierOf=name=>S.suppliers.find(s=>s.name===name);
+function allLines(){
+  const out=[]; S.invoices.forEach(inv=>(inv.items||[]).forEach(it=>out.push({...it,inv})));
+  return out.sort((a,b)=>(b.inv.date||"").localeCompare(a.inv.date||"")||(a.inv.kind==="Invoice"?-1:1));
+}
+function priceInfo(p){
+  const terms=(p.match||[]).map(norm).filter(Boolean);
+  if(terms.length){
+    const hit=allLines().find(l=>terms.some(t=>norm(l.name).includes(t)));
+    if(hit){
+      const prev=allLines().find(l=>l!==hit&&(l.inv.date||"")<(hit.inv.date||"")&&terms.some(t=>norm(l.name).includes(t))&&Number(l.price)!==Number(hit.price));
+      const ch=prev?` · ${Number(hit.price)>Number(prev.price)?"↑":"↓"} was ${n2(prev.price)} (${dmy(prev.inv.date)})`:"";
+      return {price:Number(hit.price),src:`${hit.inv.supplier} · ${dmy(hit.inv.date)}${hit.inv.number?" · "+hit.inv.number:""}${ch}`,fromInvoice:true,changed:!!prev};
+    }
+  }
+  if(p.price!=null&&p.price!=="") return {price:Number(p.price),src:p.priceNote||"Manual price",fromInvoice:false};
+  return null;
+}
+
+/* ---------- rules engine ---------- */
+function ruleText(p){
+  if(p.whenNeeded) return p.threshold!=null?`When needed · low at ≤ ${p.threshold} ${p.unit}`:"When needed";
+  if(p.threshold==null) return "No rule set";
+  return `Order ${p.orderQty??"?"} ${p.orderUnit||p.unit} when ≤ ${p.threshold} ${p.unit}`;
+}
+function evalItem(p,stock){
+  if(stock==null||stock==="") return {s:"none",qty:0};
+  const n=Number(stock);
+  if(p.whenNeeded) return {s:(p.threshold!=null&&n<=p.threshold)?"watch":"ok",qty:0};
+  if(p.threshold!=null&&n<=p.threshold) return {s:"order",qty:Number(p.orderQty)||0};
+  return {s:"ok",qty:0};
+}
+function lineFor(p,c=cur){
+  const st=c?.stock?.[p.id]; const e=evalItem(p,st); const ov=c?.order?.[p.id];
+  const qty=(ov!=null&&ov!=="")?Number(ov):e.qty;
+  return {p,stock:st,status:e.s,suggested:e.qty,qty};
+}
+const orderLines=(c=cur)=>products().map(p=>lineFor(p,c)).filter(l=>l.qty>0).concat((c.extras||[]).map(x=>({p:{...x,orderUnit:x.unit,match:[],priceNote:"Added by hand",extra:true},stock:null,status:"order",qty:Number(x.qty)||0})).filter(l=>l.qty>0));
+const lineCost=l=>{const pi=priceInfo(l.p);return pi?pi.price*l.qty:null};
+
+/* ---------- request status ---------- */
+const RSTAT=[["draft","Draft"],["sent","Sent for approval"],["approved","Approved"],["ordered","Ordered"]];
+const RLABEL=Object.fromEntries(RSTAT);
+function overallStatus(c=cur){
+  const sups=[...new Set(orderLines(c).map(l=>l.p.supplier))]; if(!sups.length) return c.status==="ordered"?"ordered":"draft";
+  const st=sups.map(x=>(c.req||{})[x]?.status||"draft");
+  if(st.every(x=>x==="ordered")) return "ordered";
+  if(st.some(x=>x!=="draft")) return "inprogress";
+  return "draft";
+}
+const STATUS_PILL={draft:["p-none","Draft"],inprogress:["p-watch","In approval"],ordered:["p-ok","Ordered"]};
+function lastTicket(sup){
+  const ds=Object.keys(S.checks).filter(d=>d<date).sort().reverse();
+  for(const d of ds){const t=S.checks[d].req?.[sup]?.ticket; if(t) return t}
+  return supplierOf(sup)?.lastTicket||"";
+}
+const ticketUrl=t=>!t?"":(/^https?:/i.test(t)?t:"https://example.com/tickets/"+t.trim().toUpperCase());
+function proofLink(sup){const v=(cur.links||{})[sup]; return v!==undefined?v:ticketUrl(lastTicket(sup))}
+
+/* ---------- summary ---------- */
+function renderStats(){
+  const ls=products().map(p=>lineFor(p));
+  const ord=orderLines(), watch=ls.filter(l=>l.status==="watch"&&!(l.qty>0));
+  const counted=ls.filter(l=>l.stock!=null&&l.stock!=="").length;
+  const cost=ord.reduce((a,l)=>a+(lineCost(l)||0),0);
+  $("#stOrder").textContent=ord.length; $("#stWatch").textContent=watch.length;
+  $("#stCounted").textContent=counted+" / "+ls.length; $("#stCost").textContent=lek(cost);
+  const tc=$("#tabCount"); tc.hidden=!ord.length; tc.textContent=ord.length;
+  const sups=new Set(ord.map(l=>l.p.supplier));
+  $("#goCount").textContent=ord.length?`${ord.length} items to order from ${sups.size} supplier${sups.size>1?"s":""}`:"Nothing to order yet";
+  $("#goCost").textContent=ord.length?`Estimated ${lek(cost)} · one approval request per supplier`:"Count the shelf, or type an order quantity directly.";
+  $("#goBtn").disabled=!ord.length;
+  const sp=$("#statusPill"); const [pc,pt]=STATUS_PILL[overallStatus()]||STATUS_PILL.draft; sp.className="pill "+pc; sp.textContent=pt;
+  const lb=S.settings.lastBackup, due=Object.keys(S.checks).length>0&&(!lb||(Date.now()-new Date(lb).getTime())>14*864e5);
+  $("#bkNag").hidden=!due;
+}
+
+/* ---------- daily check ---------- */
+const prevCheck=()=>{const ds=Object.keys(S.checks).filter(d=>d<date).sort();return ds.length?S.checks[ds[ds.length-1]]:null};
+function renderChips(){
+  const cats=["All",...S.catalog.categories];
+  $("#catChips").innerHTML=cats.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${filt.cat===c}">${esc(c)}</button>`).join("");
+}
+const pillHtml=l=>l.qty>0?`<span class="pill p-order">Order ${l.qty} ${esc(l.p.orderUnit||l.p.unit)}</span>`:l.status==="watch"?`<span class="pill p-watch">Low</span>`:l.status==="ok"?`<span class="pill p-ok">OK</span>`:`<span class="pill p-none">Not counted</span>`;
+function renderCheck(){
+  const host=$("#checkList"); const prev=prevCheck(); const q=norm(filt.q); const byCat={};
+  products().forEach(p=>{
+    if(filt.cat!=="All"&&p.cat!==filt.cat) return;
+    if(q&&!norm(p.name+" "+p.supplier+" "+(p.code||"")).includes(q)) return;
+    const l=lineFor(p);
+    if(filt.onlyOrder&&!(l.qty>0||l.status==="watch")) return;
+    if(filt.onlyUncounted&&l.stock!=null&&l.stock!=="") return;
+    (byCat[p.cat]=byCat[p.cat]||[]).push(l);
+  });
+  const cats=S.catalog.categories.filter(c=>byCat[c]).concat(Object.keys(byCat).filter(c=>!S.catalog.categories.includes(c)));
+  if(!cats.length){host.innerHTML=`<div class="panel empty">No products match these filters.</div>`;return}
+  host.innerHTML=cats.map(c=>`<div class="panel"><div class="group-h"><h3>${esc(c)}</h3><span class="small muted">${byCat[c].length} items</span></div>
+    <div class="rows"><div class="row head"><span class="label">Product</span><span class="label" style="text-align:right">Last</span><span class="label">On shelf</span><span class="label">Rule</span><span class="label">Status</span><span class="label">Order qty</span></div>
+    ${byCat[c].map(l=>{const p=l.p, lastV=prev?.stock?.[p.id], ov=cur.order?.[p.id];
+      return `<div class="row ${l.qty>0?"s-order":(l.status==="watch"?"s-watch":"")}" data-id="${esc(p.id)}">
+      <div class="pname">${esc(p.name)}<div class="meta"><span>${esc(p.supplier)}</span>${p.code?`<span class="num">${esc(p.code)}</span>`:""}${p.verify?`<span class="flag" title="${esc(p.note)}">Rule to confirm</span>`:""}</div></div>
+      <div class="last"><span class="cell-l">Last</span>${lastV!=null&&lastV!==""?esc(lastV):"—"}</div>
+      <div><span class="cell-l">On shelf (${esc(p.unit)})</span><input class="qty" type="number" inputmode="decimal" min="0" step="any" id="st-${esc(p.id)}" data-k="stock" value="${l.stock??""}" aria-label="Stock for ${esc(p.name)}"></div>
+      <div class="rule">${esc(ruleText(p))}</div>
+      <div class="pillcell"><span class="cell-l">Status</span>${pillHtml(l)}</div>
+      <div><span class="cell-l">Order qty (${esc(p.orderUnit||p.unit)})</span><input class="qty" type="number" min="0" step="any" id="oq-${esc(p.id)}" data-k="order" value="${ov!=null&&ov!==""?ov:(l.suggested||"")}" placeholder="0" aria-label="Order quantity for ${esc(p.name)}"></div>
+    </div>`}).join("")}</div></div>`).join("");
+}
+function refreshRow(id){
+  const p=products().find(x=>x.id===id); const row=document.querySelector(`.row[data-id="${CSS.escape(id)}"]`); if(!p||!row) return;
+  const l=lineFor(p); row.className="row "+(l.qty>0?"s-order":(l.status==="watch"?"s-watch":""));
+  row.querySelector(".pillcell").innerHTML=`<span class="cell-l">Status</span>`+pillHtml(l);
+  const oq=row.querySelector('[data-k="order"]');
+  if(document.activeElement!==oq){const ov=cur.order?.[id]; oq.value=(ov!=null&&ov!=="")?ov:(l.suggested||"");}
+}
+let saveTimer=null;
+function saveCheck(){ cur.status=overallStatus(); S.checks[date]={date,stock:cur.stock,order:cur.order,status:cur.status,links:cur.links||{},extras:cur.extras||[],req:cur.req||{},updatedAt:new Date().toISOString()}; persist(); }
+function scheduleSave(){$("#saveState").textContent="Saving…";clearTimeout(saveTimer);saveTimer=setTimeout(saveCheck,500)}
+$("#checkList").addEventListener("input",e=>{
+  const inp=e.target.closest("input[data-k]"); if(!inp) return;
+  const id=inp.closest(".row").dataset.id, k=inp.dataset.k, v=inp.value;
+  if(v==="") delete cur[k][id]; else cur[k][id]=Number(v);
+  if(k==="stock") delete cur.order[id];
+  refreshRow(id); renderStats(); scheduleSave();
+});
+$("#checkList").addEventListener("keydown",e=>{
+  if(e.key!=="Enter") return; const inp=e.target.closest('input[data-k]'); if(!inp) return; e.preventDefault();
+  const all=[...document.querySelectorAll(`#checkList input[data-k="${inp.dataset.k}"]`)]; const nx=all[all.indexOf(inp)+1]; if(nx){nx.focus();nx.select()}
+});
+$("#repeatLast").onclick=()=>{
+  const ds=Object.keys(S.checks).filter(d=>d<date).sort().reverse();
+  const d=ds.find(x=>orderLines({stock:S.checks[x].stock||{},order:S.checks[x].order||{},extras:S.checks[x].extras||[]}).length);
+  if(!d){toast("No earlier order to repeat");return}
+  const c=S.checks[d]; const ls=orderLines({stock:c.stock||{},order:c.order||{},extras:c.extras||[]});
+  cur.order={}; ls.filter(l=>!l.p.extra).forEach(l=>cur.order[l.p.id]=l.qty); cur.extras=JSON.parse(JSON.stringify(c.extras||[]));
+  renderAll(); scheduleSave(); toast(`Repeated the order from ${dmy(d)} – ${ls.length} items`);
+};
+$("#bkNag").onclick=()=>setTab("history");
+$("#goBtn").onclick=()=>{saveCheck();setTab("orders");window.scrollTo({top:0})};
+let booted=false;
+function loadDate(d){
+  clearTimeout(saveTimer); if(booted&&cur&&(Object.keys(cur.stock).length||Object.keys(cur.order).length||(cur.extras||[]).length||S.checks[date])) saveCheck(); booted=true;
+  date=d; $("#checkDate").value=d; const c=S.checks[d];
+  cur=c?{stock:{...c.stock},order:{...c.order},status:c.status||"draft",links:{...(c.links||{})},extras:[...(c.extras||[])],req:JSON.parse(JSON.stringify(c.req||{}))}:{stock:{},order:{},status:"draft",links:{},extras:[],req:{}};
+  $("#saveState").textContent=c?"Saved":""; renderAll();
+}
+$("#checkDate").addEventListener("change",e=>{if(e.target.value) loadDate(e.target.value)});
+$("#q").addEventListener("input",e=>{filt.q=e.target.value;renderCheck()});
+$("#catChips").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;filt.cat=b.dataset.cat;renderChips();renderCheck()});
+$("#fltOrder").addEventListener("click",e=>{filt.onlyOrder=!filt.onlyOrder;e.target.setAttribute("aria-pressed",filt.onlyOrder);renderCheck()});
+$("#fltUncounted").addEventListener("click",e=>{filt.onlyUncounted=!filt.onlyUncounted;e.target.setAttribute("aria-pressed",filt.onlyUncounted);renderCheck()});
+$("#copyLast").addEventListener("click",()=>{const p=prevCheck(); if(!p){toast("No earlier check to copy from");return} cur.stock={...p.stock};cur.order={};renderAll();scheduleSave();toast("Copied counts from "+dmy(p.date))});
+function twoClick(btn,label,fn){ if(btn.dataset.armed!=="1"){btn.dataset.armed="1";btn.textContent="Click again to confirm";setTimeout(()=>{if(btn.isConnected){btn.dataset.armed="";btn.textContent=label}},3000);return} btn.dataset.armed="";btn.textContent=label;fn(); }
+$("#clearCounts").addEventListener("click",e=>twoClick(e.target,"Clear counts",()=>{cur.stock={};cur.order={};renderAll();scheduleSave()}));
+
+/* ---------- approval request text ---------- */
+function joinSq(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" dhe "+a[a.length-1]}
+function requestText(sup,lines){
+  const company=S.settings.company||"Sample Office"; const sObj=supplierOf(sup);
+  const cats=CAT_ORDER.filter(c=>lines.some(l=>l.p.cat===c));
+  const stationery=cats.length===1&&cats[0]==="Stationery";
+  let t=stationery?`Kërkoj aprovim shpenzimi nga ${company} për blerjen e mjeteve kancelarike për zyrën:\nDescription: Blerja e mjeteve kancelarike për zyrën\n`
+                  :`Kërkoj aprovim shpenzimi nga ${company} për blerjen e produkteve për zyrën:\nDescription: Blerje materialesh për zyrën (${joinSq(cats.map(c=>CAT_SQ[c]||c))})\n`;
+  t+=`Supplier: ${sObj?.requestName||sup}\nItems:\n\n`;
+  let total=0, missing=0; const units={}; let pieces=0, allPack=true;
+  lines.forEach((l,i)=>{
+    const pi=priceInfo(l.p); const u=l.p.orderUnit||l.p.unit; const pk=l.p.packSize;
+    const lt=pi?pi.price*l.qty:null; if(lt!=null) total+=lt; else missing++;
+    units[u]=(units[u]||0)+l.qty; if(pk) pieces+=pk*l.qty; else allPack=false;
+    t+=`  ${i+1}. ${l.p.name} – ${nT(l.qty)} ${u}${pk?` (me nga ${pk} copë)`:""} x ${pi?n2(pi.price):"?"} Lekë = ${lt!=null?nT(Math.round(lt*100)/100):"?"} Lekë\n`;
+  });
+  const uk=Object.keys(units), qtySum=uk.reduce((a,k)=>a+units[k],0);
+  const qtyTxt=uk.length===1?`${nT(qtySum)} ${uk[0]}${allPack&&pieces?` (${nT(pieces)} copë)`:""}`:`${nT(qtySum)} artikuj (${uk.map(k=>nT(units[k])+" "+k).join(", ")})`;
+  t+=`\nTotal quantity: ${qtyTxt}\nTotal amount: ${nT(Math.round(total*100)/100)} Lekë${missing?" + "+missing+" artikuj pa çmim":""}\nPaying company: ${company}`;
+  const link=proofLink(sup); if(link&&link.trim()) t+=`\nAttached are the invoices and the proof of the previous payment: ${link.trim()}`;
+  return {text:t,total,missing};
+}
+function orderMessage(sup,lines){
+  return `Përshëndetje,\n\nJu lutem na dërgoni porosinë e mëposhtme për zyrën e Sample Office në Tiranë:\n\n`+
+    lines.map(l=>`- ${nT(l.qty)} ${l.p.orderUnit||l.p.unit} ${l.p.name}${l.p.code?` (kodi ${l.p.code})`:""}`).join("\n")+
+    `\n\nJu lutem na konfirmoni çmimin dhe datën e dorëzimit.\n\nFaleminderit,\n${S.settings.requester||""}\nSample Office`;
+}
+
+/* ---------- orders ---------- */
+function renderOrders(){
+  const host=$("#orderBody"); const lines=orderLines();
+  const addForm=`<div class="panel" style="padding:12px 14px;display:flex;flex-direction:column;gap:8px"><span class="label">Add an item that is not on the list</span>
+     <div class="addx"><input id="xName" placeholder="Product, e.g. Leckë microfiber"><input id="xSup" list="supList2" placeholder="Supplier"><input id="xQty" type="number" min="0" step="any" placeholder="Qty"><input id="xUnit" placeholder="Unit" value="copë"><input id="xPrice" type="number" min="0" step="any" placeholder="Price"><button class="btn" id="xAdd">Add to order</button></div>
+     <datalist id="supList2">${S.suppliers.map(x=>`<option value="${esc(x.name)}">`).join("")}</datalist></div>`;
+  const bindAdd=()=>{$("#xName").addEventListener("input",e=>{const m=allLines().find(l=>norm(l.name).includes(norm(e.target.value))&&e.target.value.length>2); if(m){$("#xPrice").placeholder="Last: "+n2(m.price); if(!$("#xSup").value) $("#xSup").value=m.inv.supplier;}});
+    $("#xAdd").onclick=()=>{const n=$("#xName").value.trim(), sp=$("#xSup").value.trim(), q=Number($("#xQty").value); let pr=$("#xPrice").value;
+      if(!n||!sp||!q){toast("Add a product name, supplier and quantity");return}
+      if(pr===""){const m=allLines().find(l=>norm(l.name).includes(norm(n))); pr=m?m.price:null}
+      cur.extras=cur.extras||[]; cur.extras.push({id:"x"+Date.now().toString(36),name:n,supplier:sp,qty:q,unit:$("#xUnit").value.trim()||"copë",price:pr===null||pr===""?null:Number(pr),cat:""});
+      saveCheck();renderAll();toast("Added to the order")}};
+  if(!lines.length){host.innerHTML=`<div><h2>Approval requests · ${esc(dmy(date))}</h2></div>
+    <div class="steps"><div><b>1 · Count</b><span class="small muted">In Daily check, type what is on the shelf. Items at their refill level turn orange.</span></div><div><b>2 · Or type a quantity</b><span class="small muted">No time to count? Type the amount in the “Order qty” column directly.</span></div><div><b>3 · Copy the request</b><span class="small muted">The request for each supplier appears here, with prices from your invoices. Copy it into Jira.</span></div></div>
+    <div class="panel empty">Nothing to order for ${esc(dmy(date))} yet.</div>${addForm}`;bindAdd();return}
+  const g={}; lines.forEach(l=>{(g[l.p.supplier]=g[l.p.supplier]||[]).push(l)});
+  let tot=0,cash=0,bank=0;
+  const blocks=Object.keys(g).sort().map(s=>{
+    const sup=supplierOf(s), pay=sup?.payment||""; const r=requestText(s,g[s]);
+    tot+=r.total; if(pay==="Cash") cash+=r.total; else if(pay==="Bank") bank+=r.total;
+    const rq=(cur.req||{})[s]||{}; const rst=rq.status||"draft";
+    const rows=g[s].map(l=>{const pi=priceInfo(l.p); const t=pi?pi.price*l.qty:null;
+      return `<tr><td><button class="x" title="Remove from this order" data-rm="${esc(l.p.id)}" aria-label="Remove ${esc(l.p.name)}">×</button> ${esc(l.p.name)}${pi?`<div class="price-src"${pi.changed?' style="color:var(--watch)"':""}>${esc(pi.src)}</div>`:`<div class="warn">No price yet – type it in the request or add it in Products &amp; rules</div>`}</td><td class="r num">${l.stock??"—"}</td><td class="r num">${nT(l.qty)} <span class="muted">${esc(l.p.orderUnit||l.p.unit)}</span></td><td class="r num">${pi?n2(pi.price):"?"}</td><td class="r num">${t!=null?lek(t):"—"}</td></tr>`}).join("");
+    const sid=s.replace(/[^a-z0-9]/gi,"_");
+    return `<div class="panel sup"><div class="sup-h"><div><h3>${esc(s)} <span class="pay">${esc(pay==="Bank"?"Bank transfer":(pay||"Payment ?"))}</span></h3>
+      <div class="small muted">${sup?.phone?`<span class="sel">${esc(sup.phone)}</span>`:""}${sup?.email?` · <span class="sel">${esc(sup.email)}</span>`:""}</div></div>
+      <div class="inline" style="flex:0 1 auto"><select class="btn" data-rst="${esc(s)}" aria-label="Request status for ${esc(s)}">${RSTAT.map(([k,v])=>`<option value="${k}" ${k===rst?"selected":""}>${v}</option>`).join("")}</select><button class="btn" data-msg="${esc(s)}">Copy message to supplier</button></div></div>
+      <div class="inline" style="padding:8px 14px;border-bottom:1px solid var(--line)"><label class="small muted" for="tk-${s.replace(/[^a-z0-9]/gi,"_")}">Jira ticket for this request</label><input id="tk-${s.replace(/[^a-z0-9]/gi,"_")}" data-ticket="${esc(s)}" placeholder="DEMO-…" value="${esc(rq.ticket||"")}" style="flex:0 1 180px">
+        ${rst==="ordered"?`<button class="btn" data-recinv="${esc(s)}">Record the invoice →</button>`:`<span class="small muted">Save the ticket here – next time it fills “proof of previous payment” for you.</span>`}</div>
+      <div class="tbl-wrap"><table><thead><tr><th>Product</th><th class="r">On shelf</th><th class="r">Order</th><th class="r">Price (Lekë)</th><th class="r">Total</th></tr></thead><tbody>${rows}</tbody>
+      <tfoot><tr><td colspan="4">Subtotal</td><td class="r num">${lek(r.total)}</td></tr></tfoot></table></div>
+      <div class="req-wrap"><span class="label">Approval request</span>
+        <div class="inline"><label class="small muted" for="lk-${sid}">Proof of previous payment${lastTicket(s)?" (filled from your last ticket)":" (optional)"}</label><input id="lk-${sid}" data-link="${esc(s)}" placeholder="https://tickets.example.com/browse/DEMO-…" value="${esc(proofLink(s))}"></div>
+        <textarea class="req" id="rq-${sid}" data-req="${esc(s)}" spellcheck="false">${esc(r.text)}</textarea>
+        ${r.missing?`<div class="warn">${r.missing} item(s) have no price, so the total is incomplete.</div>`:""}
+        <div class="inline"><button class="btn primary" data-copyreq="${esc(s)}">Copy approval request</button><span class="small muted">You can edit the text before copying.</span></div>
+      </div></div>`;
+  }).join("");
+  const st=cur.status||"draft";
+  host.innerHTML=`<div class="toolbar"><div><h2>Approval requests · ${esc(dmy(date))}</h2><div class="small muted">${lines.length} items from ${Object.keys(g).length} suppliers. Each supplier below has its approval request ready to copy.</div></div><span style="flex:1"></span>
+      ${Object.keys(g).length>1?`<button class="btn" id="copyAll">Copy all requests</button>`:""}
+      <button class="btn" id="allOrdered">Mark all as ordered</button></div>
+    <div class="grand"><div><span class="label">Estimated total</span><b>${lek(tot)}</b></div><div><span class="label">Cash</span><b>${lek(cash)}</b></div><div><span class="label">Bank transfer</span><b>${lek(bank)}</b></div></div>${blocks}${addForm}`;
+  bindAdd();
+  $("#copyAll")&&($("#copyAll").onclick=()=>copy([...host.querySelectorAll("textarea.req")].map(t=>t.value).join("\n\n----------\n\n")));
+  host.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const id=b.dataset.rm; if(id.startsWith("x")&&(cur.extras||[]).some(x=>x.id===id)) cur.extras=cur.extras.filter(x=>x.id!==id); else cur.order[id]=0; saveCheck(); renderAll(); toast("Removed from this order")});
+  $("#allOrdered").onclick=()=>{cur.req=cur.req||{}; Object.keys(g).forEach(x=>{cur.req[x]={...(cur.req[x]||{}),status:"ordered"}}); saveCheck(); renderAll(); toast("All marked as ordered")};
+  host.querySelectorAll("[data-rst]").forEach(sel=>sel.onchange=()=>{const x=sel.dataset.rst; cur.req=cur.req||{}; cur.req[x]={...(cur.req[x]||{}),status:sel.value}; saveCheck(); renderAll(); toast(`${x}: ${RLABEL[sel.value]}`)});
+  host.querySelectorAll("[data-ticket]").forEach(inp=>inp.onchange=()=>{const x=inp.dataset.ticket; cur.req=cur.req||{}; cur.req[x]={...(cur.req[x]||{}),ticket:inp.value.trim()}; if(inp.value.trim()&&(!cur.req[x].status||cur.req[x].status==="draft")) cur.req[x].status="sent"; saveCheck(); renderAll()});
+  host.querySelectorAll("[data-recinv]").forEach(b=>b.onclick=()=>{const x=b.dataset.recinv;
+    $("#invSupplier").value=x; $("#invDate").value=today(); $("#invNumber").value=""; $("#invKind").value="Invoice";
+    $("#invLines").value=g[x].map(l=>{const pi=priceInfo(l.p);return `${l.p.name} ; ${l.qty} ; ${pi?Math.round(pi.price*100)/100:""} ; ${l.p.orderUnit||l.p.unit}`}).join("\n");
+    $("#invMsg").textContent="Filled from the order. Change prices to match the real invoice, add the invoice number, then save.";
+    setTab("prices"); $("#invForm").open=true; $("#invForm").scrollIntoView({behavior:"smooth"}); });
+  host.querySelectorAll("[data-copyreq]").forEach(b=>b.onclick=()=>{const ta=host.querySelector(`textarea[data-req="${CSS.escape(b.dataset.copyreq)}"]`);copy(ta.value,ta)});
+  host.querySelectorAll("[data-msg]").forEach(b=>b.onclick=()=>copy(orderMessage(b.dataset.msg,g[b.dataset.msg])));
+  host.querySelectorAll("[data-link]").forEach(inp=>inp.addEventListener("change",()=>{cur.links=cur.links||{};cur.links[inp.dataset.link]=inp.value;saveCheck();
+    const s=inp.dataset.link; host.querySelector(`textarea[data-req="${CSS.escape(s)}"]`).value=requestText(s,g[s]).text;}));
+}
+
+/* ---------- prices & invoices ---------- */
+let pq="";
+function renderPrices(){
+  const q=norm(pq);
+  const rows=allLines().filter(l=>!q||norm(l.name+" "+l.inv.supplier).includes(q));
+  $("#priceTable").innerHTML=`<thead><tr><th>Date</th><th>Supplier</th><th>Item</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Total</th><th>Source</th></tr></thead><tbody>`+
+    (rows.length?rows.map(l=>`<tr><td class="num">${esc(dmy(l.inv.date))}</td><td>${esc(l.inv.supplier)}</td><td>${esc(l.name)}</td><td class="r num">${nT(l.qty)} ${esc(l.unit||"")}</td><td class="r num">${n2(l.price)}</td><td class="r num">${nT(l.total??l.qty*l.price)}</td><td><span class="kind">${esc(l.inv.kind||"Invoice")}</span> <span class="small muted num">${esc(l.inv.number||"")}</span></td></tr>`).join("")
+     :`<tr><td colspan="7" class="empty">No invoice lines match “${esc(pq)}”.</td></tr>`)+`</tbody>`;
+  const months={};
+  S.invoices.filter(i=>(i.kind||"Invoice")==="Invoice"&&i.date).forEach(i=>{const m=i.date.slice(0,7); const t=(i.items||[]).reduce((a,x)=>a+(x.total??x.qty*x.price),0);
+    const o=months[m]=months[m]||{tot:0,cash:0,bank:0,n:0,sup:{}}; o.tot+=t; o.n++; if(i.payment==="Cash") o.cash+=t; else if(i.payment==="Bank") o.bank+=t; o.sup[i.supplier]=(o.sup[i.supplier]||0)+t;});
+  const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  $("#spendTable").innerHTML=`<thead><tr><th>Month</th><th class="r">Invoices</th><th class="r">Total</th><th class="r">Cash</th><th class="r">Bank</th><th>By supplier</th></tr></thead><tbody>`+
+    Object.keys(months).sort().reverse().map(m=>{const o=months[m];return `<tr><td>${MN[+m.slice(5)-1]} ${m.slice(0,4)}</td><td class="r num">${o.n}</td><td class="r num"><b>${lek(o.tot)}</b></td><td class="r num">${lek(o.cash)}</td><td class="r num">${lek(o.bank)}</td><td class="small muted">${Object.entries(o.sup).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${esc(k)} ${nT(Math.round(v))}`).join(" · ")}</td></tr>`}).join("")+`</tbody>`;
+  const invs=[...S.invoices].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  $("#invList").innerHTML=invs.map(inv=>{const tot=(inv.items||[]).reduce((a,i)=>a+(i.total??i.qty*i.price),0);
+    return `<details class="inv"><summary><b>${esc(inv.supplier)}</b><span class="num small">${esc(dmy(inv.date))}</span><span class="kind">${esc(inv.kind||"Invoice")}</span><span class="small muted num">${esc(inv.number||"")}</span><span style="flex:1"></span><span class="num">${lek(tot)}</span><span class="pay">${esc(inv.payment||"")}</span></summary>
+      <div class="tbl-wrap"><table><tbody>${(inv.items||[]).map(i=>`<tr><td>${esc(i.name)}</td><td class="r num">${nT(i.qty)} ${esc(i.unit||"")}</td><td class="r num">${n2(i.price)}</td><td class="r num">${nT(i.total??i.qty*i.price)}</td></tr>`).join("")}</tbody></table></div>
+      ${inv.note?`<div class="small muted" style="padding:8px 14px">${esc(inv.note)}</div>`:""}
+      <div style="padding:8px 14px"><button class="btn ghost danger" data-delinv="${esc(inv.id)}">Delete this invoice</button></div></details>`}).join("");
+  $("#invList").querySelectorAll("[data-delinv]").forEach(b=>b.onclick=()=>twoClick(b,"Delete this invoice",()=>{S.invoices=S.invoices.filter(i=>i.id!==b.dataset.delinv);persist();renderPrices();renderStats()}));
+  $("#supList").innerHTML=S.suppliers.map(s=>`<option value="${esc(s.name)}">`).join("");
+}
+$("#pq").addEventListener("input",e=>{pq=e.target.value;renderPrices()});
+$("#invSave").onclick=()=>{
+  const sup=$("#invSupplier").value.trim(); const ls=$("#invLines").value.split("\n").map(s=>s.trim()).filter(Boolean);
+  if(!sup||!ls.length){$("#invMsg").textContent="Add a supplier and at least one line.";return}
+  const items=[];
+  for(const ln of ls){const [n,q,pr,u]=ln.split(";").map(s=>s.trim()); const qq=Number((q||"").replace(",",".")), pp=Number((pr||"").replace(",","."));
+    if(!n||!qq||isNaN(pp)){$("#invMsg").textContent=`Check this line: “${ln}”. Use name ; quantity ; unit price`;return}
+    items.push({name:n,qty:qq,price:pp,unit:u||"copë",total:Math.round(qq*pp*100)/100})}
+  const pay=supplierOf(sup)?.payment||"";
+  S.invoices.push({id:"u"+Date.now().toString(36),supplier:sup,date:$("#invDate").value,number:$("#invNumber").value.trim(),kind:$("#invKind").value,payment:pay,items});
+  if(persist()){$("#invLines").value="";$("#invNumber").value="";$("#invMsg").textContent=`Saved ${items.length} line(s). Prices for linked products now use this invoice.`}
+  renderPrices();renderStats();
+};
+
+/* ---------- rules ---------- */
+const FIELDS=[["name","text","Product","nm"],["cat","cat","Category"],["supplier","sup","Supplier"],["unit","text","Count unit"],["threshold","number","Order when ≤"],["orderQty","number","Order qty"],["orderUnit","text","Order unit"],["packSize","number","Pieces / pack"],["whenNeeded","check","When needed"],["match","words","Invoice words"],["price","number","Manual price"],["code","text","Code"],["note","text","Note"],["verify","check","To confirm"]];
+function renderRules(){
+  if(!rulesDraft) rulesDraft=JSON.parse(JSON.stringify(products()));
+  const cats=S.catalog.categories;
+  $("#rulesTable").innerHTML=`<thead><tr>${FIELDS.map(f=>`<th>${f[2]}</th>`).join("")}<th>Price used</th><th></th></tr></thead><tbody>`+
+    rulesDraft.map((p,i)=>{const pi=priceInfo(p); return `<tr data-i="${i}">${FIELDS.map(([k,ty,,cl])=>{
+      const id=`r-${esc(p.id)}-${k}`;
+      if(ty==="check") return `<td style="text-align:center"><input type="checkbox" id="${id}" data-f="${k}" ${p[k]?"checked":""} aria-label="${k==="verify"?"To confirm":"When needed"}"></td>`;
+      if(ty==="cat") return `<td><select id="${id}" data-f="${k}">${cats.map(c=>`<option ${c===p.cat?"selected":""}>${esc(c)}</option>`).join("")}</select></td>`;
+      if(ty==="sup") return `<td><input type="text" list="supList" id="${id}" data-f="${k}" value="${esc(p[k]??"")}" style="min-width:140px"></td>`;
+      if(ty==="words") return `<td><input type="text" id="${id}" data-f="${k}" value="${esc((p[k]||[]).join(", "))}" placeholder="e.g. lavazza c&amp;g" style="min-width:140px"></td>`;
+      return `<td class="${cl||""}"><input type="${ty}" id="${id}" data-f="${k}" value="${esc(p[k]??"")}" ${ty==="number"?'step="any" style="width:78px"':""}></td>`;
+    }).join("")}<td class="small" style="min-width:150px">${pi?`<b class="num">${n2(pi.price)}</b><div class="price-src">${esc(pi.src)}</div>`:`<span class="warn">No price</span>`}</td><td><button class="btn ghost danger" data-del="${i}">Remove</button></td></tr>`}).join("")+`</tbody>`;
+  $("#saveRules").disabled=!rulesDirty;
+  const nv=rulesDraft.filter(p=>p.verify).length; $("#verifyNote").textContent=nv?`${nv} rules are marked “To confirm” (last column). Untick them once you have checked the rule.`:"All rules are confirmed.";
+  $("#supList").innerHTML=S.suppliers.map(s=>`<option value="${esc(s.name)}">`).join("");
+}
+$("#rulesTable").addEventListener("input",e=>{
+  const el=e.target.closest("[data-f]"); if(!el) return; const i=+el.closest("tr").dataset.i, f=el.dataset.f;
+  let v=el.type==="checkbox"?el.checked:el.value;
+  if(el.type==="number") v=(v===""?null:Number(v));
+  if(f==="match") v=String(v).split(",").map(s=>s.trim()).filter(Boolean);
+  rulesDraft[i][f]=v; rulesDirty=true; $("#saveRules").disabled=false;
+});
+$("#rulesTable").addEventListener("click",e=>{const b=e.target.closest("[data-del]"); if(!b) return; twoClick(b,"Remove",()=>{rulesDraft.splice(+b.dataset.del,1);rulesDirty=true;renderRules()})});
+$("#addProduct").onclick=()=>{
+  if(!rulesDraft) rulesDraft=JSON.parse(JSON.stringify(products()));
+  rulesDraft.unshift({id:"p"+Date.now().toString(36),name:"",cat:"Other",supplier:"",threshold:null,orderQty:null,unit:"copë",orderUnit:"copë",whenNeeded:false,price:null,match:[],priceNote:"",note:"",verify:false,code:"",packSize:null,sort:-1});
+  rulesDirty=true; renderRules(); $("#rulesTable tbody input")?.focus();
+};
+$("#saveRules").onclick=()=>{
+  S.catalog.products=rulesDraft.filter(p=>p.name.trim()).map((p,i)=>({...p,sort:i,}));
+  rulesDirty=false; rulesDraft=null; persist(); renderAll(); toast("Rules saved");
+};
+
+/* ---------- suppliers ---------- */
+let supEditing=false;
+function renderSuppliers(){
+  const counts={}; products().forEach(p=>counts[p.supplier]=(counts[p.supplier]||0)+1);
+  $("#supBody").innerHTML=`<div class="toolbar"><div style="flex:1 1 300px"><h2>Suppliers</h2><div class="small muted">Payment method from your notes: bank transfer or cash.</div></div><button class="btn" id="editSup">Edit suppliers</button></div>
+  <div id="supEdit" hidden class="panel tbl-wrap"><table class="rtable"><thead><tr><th>Name</th><th>Name in requests</th><th>Payment</th><th>Phone</th><th>Email</th><th>Last Jira ticket</th><th>Notes</th><th></th></tr></thead><tbody>
+   ${S.suppliers.map((x,i)=>`<tr data-si="${i}"><td><input type="text" data-sf="name" value="${esc(x.name)}" style="min-width:150px"></td><td><input type="text" data-sf="requestName" value="${esc(x.requestName||"")}"></td><td><select data-sf="payment">${["","Bank","Cash"].map(o=>`<option value="${o}" ${o===(x.payment||"")?"selected":""}>${o||"?"}</option>`).join("")}</select></td><td><input type="text" data-sf="phone" value="${esc(x.phone)}"></td><td><input type="text" data-sf="email" value="${esc(x.email)}"></td><td><input type="text" data-sf="lastTicket" value="${esc(x.lastTicket||"")}" placeholder="DEMO-…"></td><td><input type="text" data-sf="notes" value="${esc(x.notes)}" style="min-width:200px"></td><td><button class="btn ghost danger" data-sdel="${i}">Remove</button></td></tr>`).join("")}
+   </tbody></table><div class="inline" style="padding:10px 14px"><button class="btn" id="addSup">Add supplier</button><span class="small muted">Changes save automatically. Renaming a supplier also updates its products.</span></div></div>
+  <div class="cards">${S.suppliers.map(s=>`<div class="panel card"><div class="c-h"><h3>${esc(s.name)}</h3><span class="pay">${esc(s.payment==="Bank"?"Bank transfer":(s.payment||"Payment ?"))}</span></div>
+    ${s.phone?`<div class="num small sel">${esc(s.phone)}</div>`:""}${s.email?`<div class="small sel">${esc(s.email)}</div>`:""}${s.web?`<a class="small" href="${esc(s.web)}" target="_blank" rel="noopener">${esc(s.web)}</a>`:""}
+    <div class="small muted">${esc(s.notes)}</div><div class="small muted">${counts[s.name]||0} products</div></div>`).join("")}</div>
+  <div><h2>Monthly services &amp; contacts</h2></div>
+  <div class="panel tbl-wrap"><table><thead><tr><th>Service</th><th>Provider</th><th>Amount</th><th>Contact</th></tr></thead><tbody>
+  ${(S.services||[]).map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.supplier)}</td><td class="num">${esc(s.amount)}</td><td class="small sel">${esc(s.contact)}</td></tr>`).join("")}</tbody></table></div>`;
+  $("#supEdit").hidden=!supEditing; $("#editSup").textContent=supEditing?"Done":"Edit suppliers";
+  $("#editSup").onclick=()=>{supEditing=!supEditing;renderSuppliers()};
+  $("#supEdit").onchange=e=>{const el=e.target.closest("[data-sf]"); if(!el) return; const i=+el.closest("tr").dataset.si, f=el.dataset.sf, old=S.suppliers[i].name; S.suppliers[i][f]=el.value.trim();
+    if(f==="name"&&old!==S.suppliers[i].name){S.catalog.products.forEach(p=>{if(p.supplier===old) p.supplier=S.suppliers[i].name})} persist(); toast("Supplier saved")};
+  $("#supEdit").querySelectorAll("[data-sdel]").forEach(b=>b.onclick=()=>twoClick(b,"Remove",()=>{S.suppliers.splice(+b.dataset.sdel,1);persist();renderSuppliers()}));
+  $("#addSup").onclick=()=>{S.suppliers.unshift({name:"New supplier",payment:"",phone:"",email:"",web:"",notes:""});persist();renderSuppliers();$("#supEdit input")?.select()};
+}
+
+/* ---------- history & backup ---------- */
+function renderHistory(){
+  const ds=Object.keys(S.checks).sort().reverse();
+  const rows=ds.map(d=>{const c=S.checks[d]; const ls=orderLines({stock:c.stock||{},order:c.order||{}}); const t=ls.reduce((a,l)=>a+(lineCost(l)||0),0);
+    return `<tr><td class="num">${esc(dmy(d))}</td><td class="r num">${Object.keys(c.stock||{}).length}</td><td class="r num">${ls.length}</td><td class="r num">${lek(t)}</td><td>${(()=>{const [pc,pt]=STATUS_PILL[c.status]||STATUS_PILL.draft;return `<span class="pill ${pc}">${pt}</span>`})()}</td><td><button class="btn ghost" data-open="${esc(d)}">Open</button></td></tr>`}).join("");
+  $("#histBody").innerHTML=`<div><h2>Past checks</h2></div>
+   ${ds.length?`<div class="panel tbl-wrap"><table><thead><tr><th>Date</th><th class="r">Counted</th><th class="r">Items to order</th><th class="r">Est. cost</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="panel empty">No saved checks yet. Each day you enter counts, the check is saved here.</div>`}
+   <div><h2>Backup</h2><div class="small muted">Your data is saved in this browser on this computer. Download a backup now and then, and restore it if you change computer or browser.</div></div>
+   <div class="panel" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+     <div class="inline"><button class="btn primary" id="bkDown">Download backup</button><label class="btn" for="bkFile" style="cursor:pointer">Restore from backup…</label><input type="file" id="bkFile" accept=".json,application/json" hidden><button class="btn danger" id="bkReset">Reset to original data</button></div>
+     <div class="inline"><label class="small muted" for="setReq">Your name (used in supplier messages)</label><input id="setReq" value="${esc(S.settings.requester||"")}"></div>
+     <span class="small muted" id="bkMsg">${S.settings.lastBackup?"Last backup: "+esc(dmy(S.settings.lastBackup.slice(0,10))):"No backup yet."}</span>
+   </div>`;
+  $("#histBody").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{loadDate(b.dataset.open);setTab("check")});
+  $("#bkDown").onclick=()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`office-supplies-demo-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();S.settings.lastBackup=new Date().toISOString();persist();renderStats();$("#bkMsg").textContent="Backup downloaded. Keep it in a safe folder (e.g. OneDrive)."};
+  $("#bkFile").onchange=e=>{const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{try{const d=JSON.parse(r.result); if(!d.catalog||!d.invoices) throw 0; S=d; persist(); loadDate(date); $("#bkMsg").textContent="Backup restored.";}catch(err){$("#bkMsg").textContent="That file is not a backup from this tool."}}; r.readAsText(f)};
+  $("#bkReset").onclick=e=>twoClick(e.target,"Reset to original data",()=>{S=JSON.parse(JSON.stringify(SEED));persist();loadDate(date);toast("Original data restored")});
+  $("#setReq").onchange=e=>{S.settings.requester=e.target.value;persist()};
+}
+
+/* ---------- tabs ---------- */
+function setTab(t){
+  tab=t; try{localStorage.setItem(KEY+"_tab",t)}catch(e){}
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
+  ["check","orders","prices","rules","suppliers","history"].forEach(v=>$("#v-"+v).hidden=v!==t);
+  renderTab();
+}
+function renderTab(){({check:renderCheck,orders:renderOrders,prices:renderPrices,rules:renderRules,suppliers:renderSuppliers,history:renderHistory})[tab]()}
+function renderAll(){renderStats();renderChips();renderTab()}
+document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b) setTab(b.dataset.tab)});
+
+cur={stock:{},order:{},status:"draft",links:{},extras:[],req:{}};
+loadDate(date); setTab(tab);
+})();
+</script>
+</body>
+</html>
